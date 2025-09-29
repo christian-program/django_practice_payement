@@ -1,0 +1,129 @@
+{% extends 'payment/base.html' %}
+
+{% block title %}Formulaire de Paiement - ISPT{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+    
+    <!-- En-tête du formulaire -->
+    <div class="text-center mb-8">
+        <img src="https://ispt-kinshasa.ac.cd/wp-content/uploads/2023/07/logo-ispt-kin.png" alt="Logo ISPT" class="w-24 h-24 mx-auto mb-4" onerror="this.onerror=null;this.src='https://placehold.co/100x100/e2e8f0/4a5568?text=ISPT';">
+        <h1 class="text-2xl font-bold text-gray-800">Portail de Paiement TMB</h1>
+        <p class="text-gray-500">Veuillez remplir les informations pour le versement des frais académiques.</p>
+    </div>
+
+    <!-- Affichage des erreurs globales du formulaire (ex: erreur d'envoi d'email) -->
+    {% if form.non_field_errors %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mb-6" role="alert">
+            <strong class="font-bold">Erreur !</strong>
+            <span class="block sm:inline">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </span>
+        </div>
+    {% endif %}
+
+    <!-- Début du formulaire -->
+    <form method="post" novalidate>
+        {% csrf_token %} <!-- Sécurité Django, ne pas oublier -->
+
+        <!-- Section Bénéficiaire -->
+        <fieldset class="mb-6 border p-4 rounded-lg">
+            <legend class="text-lg font-semibold text-gray-700 px-2">Informations du Bénéficiaire</legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                {% for field in form %}
+                    {% if field.name == 'beneficiary_name' or field.name == 'account_title' %}
+                        <div>
+                            <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-600">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </fieldset>
+
+        <!-- Section Versement -->
+        <fieldset class="mb-6 border p-4 rounded-lg">
+            <legend class="text-lg font-semibold text-gray-700 px-2">Détails du Versement</legend>
+            <div class="mt-2 space-y-4">
+                <!-- Numéro de compte -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-2">{{ form.account_number.label }}</label>
+                    <div class="space-y-2">
+                    {% for radio in form.account_number %}
+                        <div class="flex items-center p-3 border rounded-lg hover:bg-gray-50 transition">
+                            {{ radio.tag }}
+                            <label for="{{ radio.id_for_label }}" class="ml-3 block text-sm text-gray-800">{{ radio.choice_label }}</label>
+                        </div>
+                    {% endfor %}
+                    </div>
+                    {% if form.account_number.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.account_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <!-- Montant -->
+                <div>
+                    <label for="{{ form.amount.id_for_label }}" class="block text-sm font-medium text-gray-600">{{ form.amount.label }}</label>
+                    <input type="number" name="{{ form.amount.name }}" id="{{ form.amount.id_for_label }}" step="0.01" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+                    {% if form.amount.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.amount.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Section Étudiant -->
+        <fieldset class="mb-8 border p-4 rounded-lg">
+            <legend class="text-lg font-semibold text-gray-700 px-2">Informations de l'Étudiant</legend>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                {% for field in form %}
+                    {% if field.name in "student_lastname,student_firstname,student_middlename" %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-600">{{ field.label }}</label>
+                        <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+                        {% if field.errors %}
+                            <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                {% for field in form %}
+                    {% if field.name == 'department' or field.name == 'promotion' %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-600">{{ field.label }}</label>
+                        <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                            {% for value, text in field.field.choices %}
+                                <option value="{{ value }}">{{ text }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if field.errors %}
+                            <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <!-- NOUVEAU BLOC AJOUTÉ ICI -->
+            <div class="mt-4">
+                <label for="{{ form.payment_reason.id_for_label }}" class="block text-sm font-medium text-gray-600">{{ form.payment_reason.label }}</label>
+                <select name="{{ form.payment_reason.name }}" id="{{ form.payment_reason.id_for_label }}" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                    {% for value, text in form.payment_reason.field.choices %}
+                        <option value="{{ value }}">{{ text }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.payment_reason.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.payment_reason.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </fieldset>
+        
+        <!-- Bouton de soumission -->
+        <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+            Valider le Versement
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Paiement des Frais - ISPT{% endblock %}</title>
+    <!-- On charge Tailwind CSS depuis un CDN pour la simplicité -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Petite personnalisation pour la police */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto mt-10 mb-10 px-4">
+        {% block content %}
+        <!-- Le contenu spécifique de chaque page viendra ici -->
+        {% endblock %}
+    </div>
+</body>
+</html>
